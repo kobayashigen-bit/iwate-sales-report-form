@@ -420,7 +420,6 @@
       var callbackName = 'receiveActiveStaffMaster_' + Date.now();
       var script = document.createElement('script');
       var timeoutId = window.setTimeout(function() {
-        cleanup();
         reject(new Error('担当者一覧の読み込みがタイムアウトしました'));
       }, 8000);
 
@@ -436,7 +435,12 @@
 
       window[callbackName] = function(response) {
         if (response && response.ok && response.master && response.master['近畿1']) {
+          var selectedStaff = document.getElementById('staff').value;
           MASTER = { '近畿1': { '京都': response.master['近畿1']['京都'] || [] } };
+          initializeAreaOptions();
+          if (MASTER['近畿1']['京都'].includes(selectedStaff)) {
+            document.getElementById('staff').value = selectedStaff;
+          }
           cleanup();
           resolve();
           return;
@@ -477,7 +481,7 @@
   }
 
   // 最新の有効スタッフを優先し、取得できない場合だけ上記の予備データを使います。
-  loadActiveStaffMaster().then(initializeAreaOptions, initializeAreaOptions);
+  loadActiveStaffMaster().catch(initializeAreaOptions);
 
   function onAreaChange() {
     var area     = document.getElementById('area').value;
