@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>京都支店 営業活動日報</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      padding: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.4rem;
+      color: #1a73e8;
+      margin: 16px 0 4px;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #1a73e8;
+      border-bottom: 2px solid #e8f0fe;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .activity-card { display: none; }
+    .activity-card.active { display: block; }
+    .field { margin-bottom: 14px; }
+    label.field-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .required::after { content: ' ＊'; color: #d32f2f; }
+    .help { font-size: 0.78rem; color: #777; margin-bottom: 3px; }
+    select, input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"], textarea {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 0.93rem;
+      background: #fff;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+    }
+    select:disabled { background: #f5f5f5; color: #999; }
+    textarea { min-height: 90px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .grid2 > * { min-width: 0; }
+    .date-input-frame {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      background: #fff;
+    }
+    .date-input-frame input[type="date"] {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .date-input-frame:focus-within {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+    }
+    @media (max-width: 480px) {
+      .date-time-grid { grid-template-columns: minmax(0, 1fr); }
+      .date-time-grid > .field { min-width: 0; }
+      .date-input-frame,
+      .date-time-grid select {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
+      .date-input-frame input[type="date"] {
+        -webkit-appearance: none;
+        appearance: none;
+        inline-size: 100%;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+      }
+    }
+    .prospect-details { display: none; }
+    .prospect-details.active { display: block; }
+    .prospect-detail {
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #d2e3fc;
+      border-radius: 6px;
+      background: #f8fbff;
+    }
+    .prospect-detail-title {
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: #185abc;
+      margin-bottom: 12px;
+    }
+    .prospect-detail .field:last-child { margin-bottom: 0; }
+    .next-visit-date-field { display: none; }
+    .next-visit-date-field.active { display: block; }
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border: 1.5px solid #dadce0;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .chip:hover { border-color: #1a73e8; background: #e8f0fe; }
+    .chip input { display: none; }
+    .chip.checked { border-color: #1a73e8; background: #e8f0fe; color: #1a73e8; font-weight: 600; }
+    .submit-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .submit-btn:hover { background: #1558b0; }
+    .submit-btn:disabled { background: #aaa; cursor: not-allowed; }
+    #successMsg {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      background: #fff;
+      border-radius: 8px;
+      color: #188038;
+      font-size: 1.15rem;
+    }
+    [hidden] { display: none !important; }
+  .prospect-detail label { display: block; }
+</style>
+</head>
+<body>
+
+<h1>京都支店 営業活動日報</h1>
+<p class="subtitle">活動契機を選択すると該当セクションが表示されます</p>
+
+<form id="reportForm" onsubmit="return false;">
+
+  <!-- ========== 基本情報 ========== -->
+  <div class="card">
+    <div class="section-title">基本情報</div>
+
+    <div class="field">
+      <label class="field-label required" for="area">エリア</label>
+      <select id="area" required onchange="onAreaChange()" disabled>
+        <option value="">読み込み中…</option>
+      </select>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label class="field-label required" for="branch">支店</label>
+        <select id="branch" required onchange="onBranchChange()" disabled>
+          <option value="">先にエリアを選択</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label required" for="staff">担当者</label>
+        <select id="staff" required disabled>
+          <option value="">先に支店を選択</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2 date-time-grid">
+      <div class="field">
+        <label class="field-label required" for="actDate">日付</label>
+        <div class="date-input-frame">
+          <input type="date" id="actDate" required>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label required">時間帯</label>
+        <select id="timeSlot" required>
+          <option value="">選択</option>
+          <option>午前</option><option>午後</option><option>午前午後まとめて</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">営業活動契機（複数選択可）</label>
+      <div class="checkbox-row" id="activityTypeGroup">
+        <label class="chip"><input type="checkbox" value="ブロック" onchange="toggleChip(this,'block')">ブロック</label>
+        <label class="chip"><input type="checkbox" value="テナントイベント" onchange="toggleChip(this,'tenant')">テナントイベント</label>
+        <label class="chip"><input type="checkbox" value="社内イベント" onchange="toggleChip(this,'internal')">社内イベント</label>
+        <label class="chip"><input type="checkbox" value="施行後訪問" onchange="toggleChip(this,'post')">施行後訪問</label>
+        <label class="chip"><input type="checkbox" value="既存会員" onchange="toggleChip(this,'existing')">既存会員</label>
+        <label class="chip"><input type="checkbox" value="その他新規" onchange="toggleChip(this,'other')">その他新規</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ブロック ========== -->
+  <div class="card activity-card" id="section-block">
+    <div class="section-title">ブロック</div>
+    <div class="field">
+      <label class="field-label">ブロック地</label>
+      <div class="help">住所（市町村～町/字まで）例）XX市XX町XX</div>
+      <input type="text" id="blockArea">
+    </div>
+    <div class="field">
+      <label class="field-label">ブロック活動時間</label>
+      <select id="blockTime" class="time-select"></select>
+    </div>
+    <div class="grid2">
+      <div class="field"><label class="field-label">訪問件数</label><input type="number" id="blockVisits" min="0"></div>
+      <div class="field"><label class="field-label">在宅件数</label><div class="help">インターホンに出てくれた数（居留守含む）</div><input type="number" id="blockAtHome" min="0"></div>
+      <div class="field"><label class="field-label">アプローチ数</label><div class="help">直接対面でお話しができた数</div><input type="number" id="blockApproach" min="0"></div>
+      <div class="field"><label class="field-label" for="blockEventInvites">イベントのご案内件数</label><div class="help">イベントの日付と場所をお客様にお伝えすることができた数</div><input type="number" id="blockEventInvites" min="0"></div>
+      <div class="field"><label class="field-label" for="blockPresent">プレゼン数</label><div class="help">お客様に互助会の制度や役務内容などを伝えることができた数</div><input type="number" id="blockPresent" min="0"></div>
+      <div class="field"><label class="field-label">クロージング数</label><div class="help">契約の決断を促した数</div><input type="number" id="blockClosing" min="0"></div>
+      <div class="field"><label class="field-label">見込み・アポ・リザべ件数</label><div class="help">再訪問をすることができるお客様の数</div><input type="number" id="blockProspect" min="0"></div>
+      <div class="field"><label class="field-label">契約件数</label><input type="number" id="blockContract" min="0"></div>
+      <div class="field"><label class="field-label">契約口数</label><input type="number" id="blockContractCnt" min="0"></div>
+    </div>
+  </div>
+
+  <!-- ========== テナントイベント ========== -->
+  <div class="card activity-card" id="section-tenant">
+    <div class="section-title">テナントイベント</div>
+    <div class="field"><label class="field-label">テナントイベント活動時間</label><select id="tenantTime" class="time-select"></select></div>
+    <div class="grid2">
+      <div class="field"><label class="field-label">声掛け数</label><input type="number" id="tenantGreeting" min="0"></div>
+      <div class="field"><label class="field-label" for="tenantApproach">アプローチ数</label><div class="help">足を止めてお話しができたお客様の数</div><input type="number" id="tenantApproach" min="0"></div>
+      <div class="field"><label class="field-label" for="tenantEventInvites">イベントのご案内件数</label><div class="help">イベントの日付と場所をお客様にお伝えすることができた数</div><input type="number" id="tenantEventInvites" min="0"></div>
+      <div class="field"><label class="field-label" for="tenantPresent">プレゼン数</label><div class="help">お客様に互助会の制度や役務内容などを伝えることができた数※着座したかどうかは問わない</div><input type="number" id="tenantPresent" min="0"></div>
+      <div class="field"><label class="field-label">クロージング数</label><div class="help">契約の決断を促した数</div><input type="number" id="tenantClosing" min="0"></div>
+      <div class="field"><label class="field-label">見込み・アポ・リザべ件数</label><div class="help">再訪問をすることができるお客様の数</div><input type="number" id="tenantProspect" min="0"></div>
+      <div class="field"><label class="field-label">契約件数</label><input type="number" id="tenantContract" min="0"></div>
+      <div class="field"><label class="field-label">契約口数</label><input type="number" id="tenantContractCnt" min="0"></div>
+    </div>
+  </div>
+
+  <!-- ========== 社内イベント ========== -->
+  <div class="card activity-card" id="section-internal">
+    <div class="section-title">社内イベント</div>
+    <div class="field"><label class="field-label">社内イベント活動時間</label><select id="internalTime" class="time-select"></select></div>
+    <div class="grid2">
+      <div class="field"><label class="field-label" for="internalReservations">本日のイベントに向けてのリザべ獲得数</label><div class="help">時間指定の有無は問いません</div><input type="number" id="internalReservations" min="0"></div>
+      <div class="field"><label class="field-label" for="internalReservedVisits">リザべからの来館数</label><input type="number" id="internalReservedVisits" min="0"></div>
+      <div class="field"><label class="field-label" for="internalFreeVisits">フリー（一般来館）対応数</label><input type="number" id="internalFreeVisits" min="0"></div>
+      <div class="field"><label class="field-label">プレゼン数</label><div class="help">互助会のプレゼンができた数</div><input type="number" id="internalPresent" min="0"></div>
+      <div class="field"><label class="field-label">クロージング数</label><div class="help">契約の決断を促した数</div><input type="number" id="internalClosing" min="0"></div>
+      <div class="field"><label class="field-label">見込み・アポ・リザべ件数</label><div class="help">再訪問をすることができるお客様の数</div><input type="number" id="internalProspect" min="0"></div>
+      <div class="field"><label class="field-label">契約件数</label><input type="number" id="internalContract" min="0"></div>
+      <div class="field"><label class="field-label">契約口数</label><input type="number" id="internalContractCnt" min="0"></div>
+    </div>
+  </div>
+
+  <!-- ========== 施行後訪問 ========== -->
+  <div class="card activity-card" id="section-post">
+    <div class="section-title">施行後訪問</div>
+    <div class="field"><label class="field-label required" for="postMode">活動内容</label>
+      <select id="postMode"><option value="">選択してください</option><option>架電（テレアポ）</option><option>施行後訪問</option></select></div>
+    <div class="field" id="postCalls" hidden>
+      <label class="field-label required" for="postCallCount">施行後訪問架電数</label>
+      <input type="number" id="postCallCount" min="0">
+    </div>
+    <div class="field"><label class="field-label">施行後訪問活動時間</label><select id="postTime" class="time-select"></select></div>
+    <div class="grid2">
+      <div class="field"><label class="field-label">アプローチ数</label><div class="help">直接対面でお話しができた数</div><input type="number" id="postApproach" min="0"></div>
+      <div class="field"><label class="field-label">プレゼン数</label><div class="help">互助会のプレゼンができた数</div><input type="number" id="postPresent" min="0"></div>
+      <div class="field"><label class="field-label">クロージング数</label><div class="help">契約の決断を促した数</div><input type="number" id="postClosing" min="0"></div>
+      <div class="field"><label class="field-label">契約件数</label><input type="number" id="postContract" min="0"></div>
+      <div class="field"><label class="field-label">契約口数</label><input type="number" id="postContractCnt" min="0"></div>
+    </div>
+  </div>
+
+  <!-- ========== 既存会員 ========== -->
+  <div class="card activity-card" id="section-existing">
+    <div class="section-title">既存会員</div>
+    <div class="field"><label class="field-label">既存会員活動時間</label><select id="existingTime" class="time-select"></select></div>
+    <div class="grid2">
+      <div class="field"><label class="field-label">訪問件数</label><input type="number" id="existingVisits" min="0"></div>
+      <div class="field"><label class="field-label">アプローチ数</label><div class="help">直接対面でお話しができた数</div><input type="number" id="existingApproach" min="0"></div>
+      <div class="field"><label class="field-label" for="existingEventInvites">イベントのご案内件数</label><div class="help">イベントの日付と場所をお客様にお伝えすることができた数</div><input type="number" id="existingEventInvites" min="0"></div>
+      <div class="field"><label class="field-label" for="existingPresent">プレゼン数</label><div class="help">お客様に互助会の制度や役務内容などを伝えることができた数</div><input type="number" id="existingPresent" min="0"></div>
+      <div class="field"><label class="field-label">クロージング数</label><div class="help">契約の決断を促した数</div><input type="number" id="existingClosing" min="0"></div>
+      <div class="field"><label class="field-label">見込み・アポ・リザべ件数</label><div class="help">再訪問をすることができるお客様の数</div><input type="number" id="existingProspect" min="0"></div>
+      <div class="field"><label class="field-label">契約件数</label><input type="number" id="existingContract" min="0"></div>
+      <div class="field"><label class="field-label">契約口数</label><input type="number" id="existingContractCnt" min="0"></div>
+    </div>
+  </div>
+
+  <!-- ========== その他新規 ========== -->
+  <div class="card activity-card" id="section-other">
+    <div class="section-title">その他新規</div>
+    <div class="field"><label class="field-label">その他新規活動時間</label><select id="otherTime" class="time-select"></select></div>
+    <div class="grid2">
+      <div class="field"><label class="field-label">アプローチ数</label><div class="help">直接対面でお話しができた数</div><input type="number" id="otherApproach" min="0"></div>
+      <div class="field"><label class="field-label" for="otherEventInvites">イベントのご案内件数</label><div class="help">イベントの日付と場所をお客様にお伝えすることができた数</div><input type="number" id="otherEventInvites" min="0"></div>
+      <div class="field"><label class="field-label" for="otherPresent">プレゼン数</label><div class="help">お客様に互助会の制度や役務内容などを伝えることができた数</div><input type="number" id="otherPresent" min="0"></div>
+      <div class="field"><label class="field-label">クロージング数</label><div class="help">契約の決断を促した数</div><input type="number" id="otherClosing" min="0"></div>
+      <div class="field"><label class="field-label">見込み・アポ・リザべ件数</label><div class="help">再訪問をすることができるお客様の数</div><input type="number" id="otherProspect" min="0"></div>
+      <div class="field"><label class="field-label">契約件数</label><input type="number" id="otherContract" min="0"></div>
+      <div class="field"><label class="field-label">契約口数</label><input type="number" id="otherContractCnt" min="0"></div>
+    </div>
+  </div>
+
+  <!-- ========== 共通項目 ========== -->
+  <div class="card">
+    <div class="section-title">共通項目</div>
+    <div class="field">
+      <label class="field-label required" for="totalTravelTime">総移動時間</label>
+      <select id="totalTravelTime" required>
+        <option value="">選択してください</option>
+        <option>0分</option><option>15分</option><option>30分</option><option>45分</option>
+        <option>1時間</option><option>1時間15分</option><option>1時間30分</option><option>1時間45分</option>
+        <option>2時間</option><option>2時間15分</option><option>2時間30分</option><option>2時間45分</option>
+        <option>3時間</option>
+      </select>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label class="field-label">保険アプローチ数</label>
+        <div class="help">少額短期保険についてお話しができた数</div>
+        <input type="number" id="insuranceApproach" min="0">
+      </div>
+      <div class="field">
+        <label class="field-label">保険プレゼン数</label>
+        <div class="help">少額短期保険のプレゼンができた数</div>
+        <input type="number" id="insurancePresent" min="0">
+      </div>
+      <div class="field">
+        <label class="field-label">保険クロージング数</label>
+        <div class="help">少額短期保険の契約を促した数</div>
+        <input type="number" id="insuranceClosing" min="0">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">保険獲得件数</label>
+      <input type="number" id="insurance" min="0">
+    </div>
+    <div class="field">
+      <label class="field-label">自主リクルート声かけ数</label>
+      <input type="number" id="recruitCall" min="0">
+    </div>
+    <div class="field">
+      <label class="field-label required">振り返り（成功・課題・対策）</label>
+      <textarea id="reflection" required placeholder="本日の成功点・課題・次回への対策を記入してください"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">印象に残ったお客様の一言</label>
+      <textarea id="customerQuote" placeholder="任意"></textarea>
+    </div>
+  </div>
+
+  <button type="button" class="submit-btn" id="submitBtn" onclick="handleSubmit()">送信する</button>
+</form>
+
+<div id="successMsg">
+  <p style="font-size:2rem;margin-bottom:12px;">✓</p>
+  <p>送信が完了しました。<br>ご記入ありがとうございました。</p>
+</div>
+
+<script>
+  window.MASTER_DATA = { '近畿1': { '京都': ["冨鶴","尾本","山本","藤原","沖","兵頭"] } };
+</script>
+<script>
+  var MASTER = window.MASTER_DATA || null;
+  var GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzPVhV82WWSVr39_WTW92gfHy68MDQfKFOPZGlAknN0ttWRo1iY6BcDfY-hWPsQaigqLA/exec';
+
+  // 担当者メールシートのE列が「〇」または「○」のスタッフだけを読み込みます。
+  // JSONPを使うことで、GitHub Pagesからもログインなしで取得できます。
+  function loadActiveStaffMaster() {
+    return new Promise(function(resolve, reject) {
+      var callbackName = 'receiveActiveStaffMaster_' + Date.now();
+      var script = document.createElement('script');
+      var timeoutId = window.setTimeout(function() {
+        cleanup();
+        reject(new Error('担当者一覧の読み込みがタイムアウトしました'));
+      }, 8000);
+
+      function cleanup() {
+        window.clearTimeout(timeoutId);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try {
+          delete window[callbackName];
+        } catch (err) {
+          window[callbackName] = undefined;
+        }
+      }
+
+      window[callbackName] = function(response) {
+        if (response && response.ok && response.master && response.master['近畿1']) {
+          MASTER = { '近畿1': { '京都': response.master['近畿1']['京都'] || [] } };
+          cleanup();
+          resolve();
+          return;
+        }
+        cleanup();
+        reject(new Error('有効な担当者一覧を取得できませんでした'));
+      };
+
+      script.onerror = function() {
+        cleanup();
+        reject(new Error('担当者一覧の通信に失敗しました'));
+      };
+      script.src = GAS_ENDPOINT +
+        '?action=activeStaffMaster&area=' + encodeURIComponent('近畿1') +
+        '&callback=' + encodeURIComponent(callbackName) +
+        '&_=' + Date.now();
+      document.head.appendChild(script);
+    });
+  }
+
+  function initializeAreaOptions() {
+    var areaEl = document.getElementById('area');
+    if (!MASTER) {
+      areaEl.innerHTML = '<option value="">エリアデータの読み込みに失敗しました</option>';
+      return;
+    }
+    areaEl.innerHTML = '<option value="">選択してください</option>';
+    Object.keys(MASTER).forEach(function(a) {
+      var opt = document.createElement('option');
+      opt.value = a; opt.textContent = '近畿1課';
+      areaEl.appendChild(opt);
+    });
+    areaEl.value = '近畿1';
+    areaEl.disabled = false;
+    onAreaChange();
+    document.getElementById('branch').value = '京都';
+    onBranchChange();
+  }
+
+  // 最新の有効スタッフを優先し、取得できない場合だけ上記の予備データを使います。
+  loadActiveStaffMaster().then(initializeAreaOptions, initializeAreaOptions);
+
+  function onAreaChange() {
+    var area     = document.getElementById('area').value;
+    var branchEl = document.getElementById('branch');
+    var staffEl  = document.getElementById('staff');
+    branchEl.innerHTML = '<option value="">選択してください</option>';
+    staffEl.innerHTML  = '<option value="">先に支店を選択</option>';
+    staffEl.disabled   = true;
+    if (!area) { branchEl.disabled = true; return; }
+    branchEl.disabled = false;
+    Object.keys(MASTER[area]).forEach(function(b) {
+      var opt = document.createElement('option');
+      opt.value = b; opt.textContent = b;
+      branchEl.appendChild(opt);
+    });
+  }
+
+  function onBranchChange() {
+    var area    = document.getElementById('area').value;
+    var branch  = document.getElementById('branch').value;
+    var staffEl = document.getElementById('staff');
+    staffEl.innerHTML = '<option value="">選択してください</option>';
+    if (!area || !branch) { staffEl.disabled = true; return; }
+    staffEl.disabled = false;
+    (MASTER[area][branch] || []).forEach(function(s) {
+      var opt = document.createElement('option');
+      opt.value = s; opt.textContent = s;
+      staffEl.appendChild(opt);
+    });
+  }
+
+  document.getElementById('actDate').value = new Date().toISOString().split('T')[0];
+
+  var times = ['','30分','1時間','1時間30分','2時間','2時間30分','3時間','3時間30分',
+               '4時間','4時間30分','5時間','5時間30分','6時間','6時間30分','7時間','7時間30分','8時間'];
+  document.querySelectorAll('.time-select').forEach(function(sel) {
+    times.forEach(function(t) {
+      var opt = document.createElement('option');
+      opt.value = t; opt.textContent = t === '' ? '選択' : t;
+      sel.appendChild(opt);
+    });
+  });
+
+  function toggleChip(cb, sectionId) {
+    cb.parentElement.classList.toggle('checked', cb.checked);
+    document.getElementById('section-' + sectionId).classList.toggle('active', cb.checked);
+    syncAllDetails();
+  }
+
+  function handleSubmit() {
+    if (!validateReport()) return;
+    var area       = document.getElementById('area').value;
+    var branch     = document.getElementById('branch').value;
+    var staff      = document.getElementById('staff').value;
+    var date       = document.getElementById('actDate').value;
+    var timeSlot   = document.getElementById('timeSlot').value;
+    var totalTravelTime = document.getElementById('totalTravelTime').value;
+    var reflection = document.getElementById('reflection').value.trim();
+
+    if (!area || !branch || !staff || !date || !timeSlot || !totalTravelTime || !reflection) {
+      alert('必須項目（＊）をすべて入力・選択してください。');
+      return;
+    }
+
+    var details = collectKyotoDetails();
+    var activityTypes = Array.from(document.querySelectorAll('#activityTypeGroup input:checked'))
+                             .map(function(cb){ return cb.value; }).join(', ');
+
+    function v(id) { return activeValue(id); }
+
+    var data = {
+      area: area, branch: branch, staff: staff, date: date,
+      timeSlot: timeSlot, activityTypes: activityTypes, totalTravelTime: totalTravelTime,
+      blockArea: v('blockArea'), blockTime: v('blockTime'),
+      blockVisits: v('blockVisits'), blockAtHome: v('blockAtHome'),
+      blockApproach: v('blockApproach'), blockPresent: v('blockPresent'),
+      blockClosing: v('blockClosing'), blockProspect: v('blockProspect'),
+      blockContract: v('blockContract'), blockContractCnt: v('blockContractCnt'),
+      blockReserveFixed: v('blockReserveFixed'), blockReserveUnfixed: v('blockReserveUnfixed'),
+      tenantTime: v('tenantTime'), tenantGreeting: v('tenantGreeting'),
+      tenantApproach: v('tenantApproach'), tenantPresent: v('tenantPresent'),
+      tenantClosing: v('tenantClosing'), tenantProspect: v('tenantProspect'),
+      tenantReserveFixed: v('tenantReserveFixed'), tenantReserveUnfixed: v('tenantReserveUnfixed'),
+      tenantContract: v('tenantContract'), tenantContractCnt: v('tenantContractCnt'),
+      internalTime: v('internalTime'), internalApproach: v('internalApproach'),
+      internalPresent: v('internalPresent'), internalClosing: v('internalClosing'),
+      internalProspect: v('internalProspect'), internalContract: v('internalContract'),
+      internalContractCnt: v('internalContractCnt'),
+      postTime: v('postTime'), postApproach: v('postApproach'),
+      postPresent: v('postPresent'), postClosing: v('postClosing'),
+      postProspect: details.postAppointments.length, postContract: v('postContract'),
+      postContractCnt: v('postContractCnt'),
+      existingTime: v('existingTime'), existingVisits: v('existingVisits'),
+      existingApproach: v('existingApproach'), existingPresent: v('existingPresent'),
+      existingClosing: v('existingClosing'), existingProspect: v('existingProspect'),
+      existingContract: v('existingContract'), existingContractCnt: v('existingContractCnt'),
+      otherTime: v('otherTime'), otherApproach: v('otherApproach'),
+      otherPresent: v('otherPresent'), otherClosing: v('otherClosing'),
+      otherReserveFixed: v('otherReserveFixed'), otherReserveUnfixed: v('otherReserveUnfixed'),
+      otherProspect: v('otherProspect'), otherContract: v('otherContract'),
+      otherContractCnt: v('otherContractCnt'),
+      insuranceApproach: v('insuranceApproach'), insurancePresent: v('insurancePresent'),
+      insuranceClosing: v('insuranceClosing'), insurance: v('insurance'),
+      recruitCall: v('recruitCall'),
+      prospectDetails: details.prospects,
+      kyotoDetails: details.records,
+      postMode: v('postMode'), postCallCount: v('postCallCount'),
+      reflection: [reflection, details.summary].filter(Boolean).join('\n\n'),
+      customerQuote: v('customerQuote')
+    };
+
+    Object.keys(kyotoMetrics).forEach(id => { data[id] = v(id); });
+    for (const channel of ['block', 'tenant', 'other']) {
+      if (!byId('section-' + channel).classList.contains('active')) continue;
+      const reservations = details.records.filter(r => r.channel === channels[channel] && r.kind === 'リザべ');
+      data[channel + 'ReserveFixed'] = reservations.filter(r => r.reservation === '日時指定').length;
+      data[channel + 'ReserveUnfixed'] = reservations.filter(r => r.reservation === '日時未指定').length;
+    }
+    var btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '送信中…';
+
+    function showSuccess() {
+        document.getElementById('reportForm').style.display = 'none';
+        document.getElementById('successMsg').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    function showFailure(err) {
+        alert('送信に失敗しました。\n' + (err && err.message ? err.message : err));
+        btn.disabled = false;
+        btn.textContent = '送信する';
+    }
+
+    if (window.google && google.script && google.script.run) {
+      google.script.run
+        .withSuccessHandler(showSuccess)
+        .withFailureHandler(showFailure)
+        .saveReport(data);
+      return;
+    }
+
+    // iPhoneを含む外部ブラウザからも確実にGASへ到達するよう、
+    // fetch(no-cors)ではなく標準のフォームPOSTを使用します。
+    var frameName = 'gasSubmitFrame_' + Date.now();
+    var iframe = document.createElement('iframe');
+    iframe.name = frameName;
+    iframe.style.display = 'none';
+
+    var postForm = document.createElement('form');
+    postForm.method = 'POST';
+    postForm.action = GAS_ENDPOINT;
+    postForm.target = frameName;
+    postForm.acceptCharset = 'UTF-8';
+    postForm.style.display = 'none';
+
+    var payloadInput = document.createElement('input');
+    payloadInput.type = 'hidden';
+    payloadInput.name = 'payload';
+    payloadInput.value = JSON.stringify(data);
+    postForm.appendChild(payloadInput);
+
+    document.body.appendChild(iframe);
+    document.body.appendChild(postForm);
+
+    try {
+      postForm.submit();
+      window.setTimeout(function() {
+        showSuccess();
+        postForm.remove();
+        iframe.remove();
+      }, 1800);
+    } catch (err) {
+      postForm.remove();
+      iframe.remove();
+      showFailure(err);
+    }
+  }
+</script>
+
+<script src="details.js"></script>
+</body>
+</html>

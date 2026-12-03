@@ -203,6 +203,7 @@
         <select id="branch" required onchange="onBranchChange()" disabled>
           <option value="">先にエリアを選択</option>
         </select>
+        <div class="help"><a href="../kyoto/">京都支店の日報はこちら</a></div>
       </div>
       <div class="field">
         <label class="field-label required" for="staff">担当者</label>
@@ -493,6 +494,7 @@
     if (!area) { branchEl.disabled = true; return; }
     branchEl.disabled = false;
     Object.keys(MASTER[area]).forEach(function(b) {
+      if (b === '京都') return;
       var opt = document.createElement('option');
       opt.value = b; opt.textContent = b;
       branchEl.appendChild(opt);
