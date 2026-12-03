@@ -66,7 +66,7 @@ function updateRow(row, group) {
   const isContact = group.mode !== 'lead';
   const appointed = get('outcome') === 'アポ獲得';
   const visible = {
-    kind: true, name: isContact || isLead, residence: isLead, member: isContact,
+    kind: true, name: isContact || Boolean(category), residence: isLead, member: isContact,
     outcome: isContact, rank: isLead || appointed, plan: category === 'アポ',
     date: category === 'アポ' && get('plan') === '予定日を選択する',
     reservation: category === 'リザべ', arrival: category === 'リザべ' && get('reservation') === '日時指定',
@@ -78,6 +78,8 @@ function updateRow(row, group) {
     input.disabled = !shown;
     input.required = shown;
   }
+  if (!isContact) row.querySelector('[data-key="name"]').parentElement.querySelector('label').textContent =
+    category === 'リザべ' ? 'お客様のお名前' : '名前';
   row.querySelector('[data-key="memo"]').parentElement.querySelector('label').textContent =
     category === 'リザべ' ? 'メモ（会話内容やお客様の家族構成や会員有無など）' : 'メモ（会話内容など）';
 }
