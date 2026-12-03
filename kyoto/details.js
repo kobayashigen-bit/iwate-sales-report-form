@@ -102,7 +102,7 @@ function createRow(group, number) {
       ['契約獲得', 'アポ獲得', '不在', 'お断り', '再訪問（日時未定）', 'その他']);
     field(row, 'revisit', '再訪問予定日時', 'datetime-local');
   }
-  field(row, 'rank', '見込みランク', 'select',
+  field(row, 'rank', 'ランク', 'select',
     Object.entries(ranks).map(([key, label]) => [key, key + '（' + label + '）']));
   if (group.mode === 'lead') {
     field(row, 'plan', '次回訪問予定日', 'select',
