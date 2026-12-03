@@ -181,7 +181,7 @@ function collectKyotoDetails() {
       if (id.startsWith(channel) && activeValue(id) !== '') lines.push(metric + '：' + activeValue(id) + '件');
     }
     if (channel === 'post') {
-      lines.push('活動内容：' + mode);
+      lines.push('活動内容：' + byId('postMode').selectedOptions[0].textContent);
       if (mode === callMode) lines.push('施行後訪問架電数：' + activeValue('postCallCount') + '件');
     }
     for (const group of groups.filter(g => g.channel === channel && !g.container.hidden)) {
