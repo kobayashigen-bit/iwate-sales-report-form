@@ -5,10 +5,10 @@ const channels = {
   post: '施行後訪問', existing: '既存会員', other: 'その他新規'
 };
 const kyotoMetrics = {
-  "blockEventInvites": "イベントのご案内件数",
-  "tenantEventInvites": "イベントのご案内件数",
-  "existingEventInvites": "イベントのご案内件数",
-  "otherEventInvites": "イベントのご案内件数",
+  "blockEventInvites": "イベントご案内件数",
+  "tenantEventInvites": "イベントご案内件数",
+  "existingEventInvites": "イベントご案内件数",
+  "otherEventInvites": "イベントご案内件数",
   "internalReservations": "本日のイベントに向けてのリザべ獲得数",
   "internalReservedVisits": "リザべからの来館数",
   "internalFreeVisits": "フリー（一般来館）対応数"
