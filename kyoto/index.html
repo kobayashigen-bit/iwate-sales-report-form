@@ -257,7 +257,6 @@
     </div>
     <div class="grid2">
       <div class="field"><label class="field-label">訪問件数</label><input type="number" id="blockVisits" min="0"></div>
-      <div class="field"><label class="field-label">在宅件数</label><div class="help">インターホンに出てくれた数（居留守含む）</div><input type="number" id="blockAtHome" min="0"></div>
       <div class="field"><label class="field-label">アプローチ数</label><div class="help">直接対面でお話しができた数</div><input type="number" id="blockApproach" min="0"></div>
       <div class="field"><label class="field-label" for="blockEventInvites">イベントご案内件数</label><div class="help">イベントの日時と場所をご案内できた数</div><input type="number" id="blockEventInvites" min="0"></div>
       <div class="field"><label class="field-label" for="blockPresent">プレゼン数</label><div class="help">イベントのご案内だけでなく、日本セレモニーの互助会の内容を伝えることができた数</div><input type="number" id="blockPresent" min="0"></div>
@@ -383,10 +382,6 @@
     <div class="field">
       <label class="field-label">保険獲得件数</label>
       <input type="number" id="insurance" min="0">
-    </div>
-    <div class="field">
-      <label class="field-label">自主リクルート声かけ数</label>
-      <input type="number" id="recruitCall" min="0">
     </div>
     <div class="field">
       <label class="field-label required">振り返り（成功・課題・対策）</label>
@@ -556,7 +551,7 @@
       area: area, branch: branch, staff: staff, date: date,
       timeSlot: timeSlot, activityTypes: activityTypes, totalTravelTime: totalTravelTime,
       blockArea: v('blockArea'), blockTime: v('blockTime'),
-      blockVisits: v('blockVisits'), blockAtHome: v('blockAtHome'),
+      blockVisits: v('blockVisits'),
       blockApproach: v('blockApproach'), blockPresent: v('blockPresent'),
       blockClosing: v('blockClosing'), blockProspect: v('blockProspect'),
       blockContract: v('blockContract'), blockContractCnt: v('blockContractCnt'),
@@ -585,7 +580,6 @@
       otherContractCnt: v('otherContractCnt'),
       insuranceApproach: v('insuranceApproach'), insurancePresent: v('insurancePresent'),
       insuranceClosing: v('insuranceClosing'), insurance: v('insurance'),
-      recruitCall: v('recruitCall'),
       prospectDetails: details.prospects,
       kyotoDetails: details.records,
       postMode: v('postMode'), postCallCount: v('postCallCount'),
